@@ -14,6 +14,8 @@ public class PlayerInputHandler : MonoBehaviour
     public bool    DashInput        { get; private set; }
     public bool    CrouchInput      { get; private set; }
     public bool    GrabInput        { get; private set; }
+    public bool    CycleFormForward  { get; private set; }
+    public bool    CycleFormBackward { get; private set; }
 
     private InputActionMap playerMap;
     private InputAction    moveAction;
@@ -69,7 +71,12 @@ private void Update()
         NormInputY       = Mathf.RoundToInt(RawMovementInput.y);
         CheckJumpInputHoldTime();
         CheckDashInputHoldTime();
+        CycleFormForward  = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        CycleFormBackward = Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame;
     }
+
+    public void UseCycleFormForward()  => CycleFormForward  = false;
+    public void UseCycleFormBackward() => CycleFormBackward = false;
 
     private void OnJumpStarted(InputAction.CallbackContext ctx)
     {

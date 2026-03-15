@@ -31,7 +31,7 @@ public class PlayerGroundedState : PlayerState
         jumpInput = player.InputHandler.JumpInput;
         dashInput = player.InputHandler.DashInput;
 
-        if (jumpInput && player.JumpState.CanJump())
+        if (jumpInput && player.JumpState.CanJump() && player.CurrentForm != MatterForm.Liquid)
         {
             player.InputHandler.UseJumpInput();
             stateMachine.ChangeState(player.JumpState);

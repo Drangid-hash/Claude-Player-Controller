@@ -27,6 +27,12 @@ public class PlayerSquashStretch : MonoBehaviour
     [SerializeField] private float crouchXMult = 1.60f;
     [SerializeField] private float crouchYMult = 0.55f;
 
+    [Header("Liquid Form")]
+    [SerializeField] private float liquidXMult = 2.4f;
+    [SerializeField] private float liquidYMult = 0.28f;
+    public float LiquidXMult => liquidXMult;
+    public float LiquidYMult => liquidYMult;
+
     [Header("Dash")]
     [SerializeField] private float dashXMult = 1.45f;
     [SerializeField] private float dashYMult = 0.65f;
@@ -85,6 +91,13 @@ public class PlayerSquashStretch : MonoBehaviour
     // ── Target scale selection ───────────────────────────────────────────────
     private void ComputeTarget(PlayerState state)
     {
+        // Liquid form: always wide and flat regardless of movement state
+        if (player.CurrentForm == MatterForm.Liquid)
+        {
+            targetScale = S(liquidXMult, liquidYMult);
+            return;
+        }
+
         // Landing squash: a quick bump, then springs back
         if (landingTimer > 0f)
         {
@@ -111,6 +124,11 @@ public class PlayerSquashStretch : MonoBehaviour
             float xMult = 1f + Mathf.Sin(Time.time * runFrequency) * runSquashAmount;
             float yMult = 1f / xMult;   // inverse preserves approximate area
             targetScale = S(xMult, yMult);
+        }
+        else if (state is PlayerFlyingState)
+        {
+            float bob = 1f + Mathf.Sin(Time.time * 3f) * 0.04f;
+            targetScale = new Vector3(baseScale.x * 0.95f, baseScale.y * bob, baseScale.z);
         }
         else if (state is PlayerInAirState || state is PlayerJumpState || state is PlayerWallJumpState)
         {

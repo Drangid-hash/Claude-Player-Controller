@@ -1,5 +1,7 @@
 using UnityEngine;
 
+public enum MatterForm { Solid, Liquid, Gas }
+
 public class Player : MonoBehaviour
 {
     #region State Variables
@@ -14,6 +16,7 @@ public class Player : MonoBehaviour
     public PlayerCrouchIdleState CrouchIdleState { get; private set; }
     public PlayerCrouchRunState  CrouchRunState  { get; private set; }
     public PlayerLedgeGrabState  LedgeGrabState  { get; private set; }
+    public PlayerFlyingState     FlyingState     { get; private set; }
     #endregion
 
     #region Components
@@ -32,9 +35,16 @@ public class Player : MonoBehaviour
     #region Other Variables
     [SerializeField] private PlayerData playerData;
 
-    public Vector2 CurrentVelocity { get; private set; }
-    public int     FacingDirection  { get; private set; }
-    private Vector2 workspace;
+    public Vector2    CurrentVelocity { get; private set; }
+    public int        FacingDirection  { get; private set; }
+    public MatterForm CurrentForm     { get; private set; } = MatterForm.Solid;
+    private Vector2              workspace;
+    private SpriteRenderer       spriteRenderer;
+    private PlayerSquashStretch  squashStretch;
+    private float                defaultColliderWidth;
+    private Vector2              defaultColliderSize;
+    private Vector2              defaultColliderOffset;
+    private CapsuleDirection2D   defaultColliderDirection;
     #endregion
 
     #region Unity Callbacks
@@ -55,6 +65,13 @@ public class Player : MonoBehaviour
         CrouchIdleState = new PlayerCrouchIdleState(this, StateMachine, playerData, "crouchIdle");
         CrouchRunState  = new PlayerCrouchRunState (this, StateMachine, playerData, "crouchMove");
         LedgeGrabState  = new PlayerLedgeGrabState (this, StateMachine, playerData, "ledgeGrab");
+        FlyingState     = new PlayerFlyingState    (this, StateMachine, playerData, "flying");
+        spriteRenderer           = GetComponentInChildren<SpriteRenderer>();
+        squashStretch            = GetComponent<PlayerSquashStretch>();
+        defaultColliderSize      = MovementCollider.size;
+        defaultColliderOffset    = MovementCollider.offset;
+        defaultColliderDirection = MovementCollider.direction;
+        defaultColliderWidth     = MovementCollider.size.x;
     }
 
     private void Start()
@@ -66,6 +83,7 @@ public class Player : MonoBehaviour
     private void Update()
     {
         CurrentVelocity = RB.linearVelocity;
+        HandleFormSwitch();
         StateMachine.CurrentState.LogicUpdate();
     }
 
@@ -136,6 +154,81 @@ public bool CheckIfHeadTouchingWall()
     #endregion
 
     #region Other Functions
+    public void SetColliderSize(Vector2 size)
+    {
+        float oldHeight = MovementCollider.size.y;
+        MovementCollider.size = size;
+        Vector2 newOffset = MovementCollider.offset;
+        newOffset.y += (size.y - oldHeight) / 2f;
+        MovementCollider.offset = newOffset;
+    }
+
+    private void HandleFormSwitch()
+    {
+        if (InputHandler.CycleFormForward)
+        {
+            InputHandler.UseCycleFormForward();
+            SetForm((MatterForm)(((int)CurrentForm + 1) % 3));
+        }
+        else if (InputHandler.CycleFormBackward)
+        {
+            InputHandler.UseCycleFormBackward();
+            SetForm((MatterForm)(((int)CurrentForm + 2) % 3));
+        }
+    }
+
+    private void SetForm(MatterForm newForm)
+    {
+        CurrentForm = newForm;
+        switch (newForm)
+        {
+            case MatterForm.Solid:
+                RestoreDefaultCollider();
+                if (spriteRenderer != null) spriteRenderer.color = playerData.solidColor;
+                if (StateMachine.CurrentState == FlyingState)
+                    StateMachine.ChangeState(IdleState);
+                break;
+
+            case MatterForm.Liquid:
+                ApplyLiquidCollider();
+                if (spriteRenderer != null) spriteRenderer.color = playerData.liquidColor;
+                if (StateMachine.CurrentState == FlyingState)
+                    StateMachine.ChangeState(IdleState);
+                break;
+
+            case MatterForm.Gas:
+                RestoreDefaultCollider();
+                if (spriteRenderer != null) spriteRenderer.color = playerData.gasColor;
+                StateMachine.ChangeState(FlyingState);
+                break;
+        }
+    }
+
+    private void ApplyLiquidCollider()
+    {
+        float xMult = squashStretch != null ? squashStretch.LiquidXMult : 1f;
+        float yMult = squashStretch != null ? squashStretch.LiquidYMult : 1f;
+        float newWidth  = defaultColliderSize.x * xMult;
+        float newHeight = defaultColliderSize.y * yMult;
+
+        // Horizontal capsule supports width > height (avoids Unity clamping)
+        MovementCollider.direction = CapsuleDirection2D.Horizontal;
+        MovementCollider.size      = new Vector2(newWidth, newHeight);
+
+        // Keep the bottom of the collider at the same world position
+        float defaultBottom = defaultColliderOffset.y - defaultColliderSize.y / 2f;
+        Vector2 offset      = MovementCollider.offset;
+        offset.y            = defaultBottom + newHeight / 2f;
+        MovementCollider.offset = offset;
+    }
+
+    private void RestoreDefaultCollider()
+    {
+        MovementCollider.direction = defaultColliderDirection;
+        MovementCollider.size      = defaultColliderSize;
+        MovementCollider.offset    = defaultColliderOffset;
+    }
+
     public void SetColliderHeight(float height)
     {
         float    oldHeight = MovementCollider.size.y;

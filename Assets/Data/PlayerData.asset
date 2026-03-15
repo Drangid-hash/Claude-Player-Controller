@@ -38,5 +38,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   wallCheckDistance: 0.5
-  ledgeCheckDistance: 0.4
+  ledgeCheckDistance: 0.5
   inputHoldTime: 0.2
+  liquidColliderWidth: 1.5
+  liquidColliderHeight: 0.4
+  gasFloatSpeed: 5
+  solidColor: {r: 0.66, g: 0.84, b: 1, a: 1}
+  liquidColor: {r: 0.1, g: 0.42, b: 0.75, a: 1}
+  gasColor: {r: 0.9, g: 0.9, b: 1, a: 1}

@@ -46,4 +46,12 @@ public class PlayerData : ScriptableObject
 
     [Header("Input")]
     public float inputHoldTime = 0.2f;
+
+    [Header("Matter Forms")]
+    public float liquidColliderWidth  = 1.5f;
+    public float liquidColliderHeight = 0.4f;
+    public float gasFloatSpeed        = 5f;
+    public Color solidColor  = new Color(0.66f, 0.84f, 1.00f);  // ice blue
+    public Color liquidColor = new Color(0.10f, 0.42f, 0.75f);  // deep blue
+    public Color gasColor    = new Color(0.90f, 0.90f, 1.00f);  // wispy white
 }
