@@ -1,0 +1,97 @@
+{
+    "name": "PlayerInputActions",
+    "maps": [
+        {
+            "name": "Player",
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "actions": [
+                {
+                    "name": "Move",
+                    "type": "Value",
+                    "id": "11111111-1111-1111-1111-111111111111",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "id": "22222222-2222-2222-2222-222222222222",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Dash",
+                    "type": "Button",
+                    "id": "33333333-3333-3333-3333-333333333333",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Crouch",
+                    "type": "Button",
+                    "id": "44444444-4444-4444-4444-444444444444",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Grab",
+                    "type": "Button",
+                    "id": "55555555-5555-5555-5555-555555555555",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "WASD",
+                    "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                { "name": "up",    "id": "b0000001-0000-0000-0000-000000000001", "path": "<Keyboard>/w",          "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "down",  "id": "b0000002-0000-0000-0000-000000000002", "path": "<Keyboard>/s",          "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "left",  "id": "b0000003-0000-0000-0000-000000000003", "path": "<Keyboard>/a",          "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "right", "id": "b0000004-0000-0000-0000-000000000004", "path": "<Keyboard>/d",          "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                {
+                    "name": "Arrow Keys",
+                    "id": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                { "name": "up",    "id": "c0000001-0000-0000-0000-000000000001", "path": "<Keyboard>/upArrow",    "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "down",  "id": "c0000002-0000-0000-0000-000000000002", "path": "<Keyboard>/downArrow",  "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "left",  "id": "c0000003-0000-0000-0000-000000000003", "path": "<Keyboard>/leftArrow",  "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "right", "id": "c0000004-0000-0000-0000-000000000004", "path": "<Keyboard>/rightArrow", "interactions": "", "processors": "", "groups": "", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "", "id": "d0000001-0000-0000-0000-000000000001", "path": "<Keyboard>/space",        "interactions": "", "processors": "", "groups": "", "action": "Jump",   "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000002-0000-0000-0000-000000000002", "path": "<Gamepad>/buttonSouth",    "interactions": "", "processors": "", "groups": "", "action": "Jump",   "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000003-0000-0000-0000-000000000003", "path": "<Keyboard>/leftShift",     "interactions": "", "processors": "", "groups": "", "action": "Dash",   "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000004-0000-0000-0000-000000000004", "path": "<Gamepad>/buttonWest",     "interactions": "", "processors": "", "groups": "", "action": "Dash",   "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000005-0000-0000-0000-000000000005", "path": "<Keyboard>/leftCtrl",      "interactions": "", "processors": "", "groups": "", "action": "Crouch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000006-0000-0000-0000-000000000006", "path": "<Gamepad>/buttonEast",     "interactions": "", "processors": "", "groups": "", "action": "Crouch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000007-0000-0000-0000-000000000007", "path": "<Keyboard>/z",             "interactions": "", "processors": "", "groups": "", "action": "Grab",   "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "d0000008-0000-0000-0000-000000000008", "path": "<Gamepad>/leftShoulder",   "interactions": "", "processors": "", "groups": "", "action": "Grab",   "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
