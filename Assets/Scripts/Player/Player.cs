@@ -38,9 +38,12 @@ public class Player : MonoBehaviour
     public Vector2    CurrentVelocity { get; private set; }
     public int        FacingDirection  { get; private set; }
     public MatterForm CurrentForm     { get; private set; } = MatterForm.Solid;
+    public PlayerData  Data        => playerData;
+    public Transform   GroundCheck => groundCheck;
     private Vector2              workspace;
     private SpriteRenderer       spriteRenderer;
     private PlayerSquashStretch  squashStretch;
+    private LiquidParticleEffect liquidParticles;
     private float                defaultColliderWidth;
     private Vector2              defaultColliderSize;
     private Vector2              defaultColliderOffset;
@@ -68,6 +71,7 @@ public class Player : MonoBehaviour
         FlyingState     = new PlayerFlyingState    (this, StateMachine, playerData, "flying");
         spriteRenderer           = GetComponentInChildren<SpriteRenderer>();
         squashStretch            = GetComponent<PlayerSquashStretch>();
+        liquidParticles          = GetComponent<LiquidParticleEffect>();
         defaultColliderSize      = MovementCollider.size;
         defaultColliderOffset    = MovementCollider.offset;
         defaultColliderDirection = MovementCollider.direction;
@@ -179,26 +183,31 @@ public bool CheckIfHeadTouchingWall()
 
     private void SetForm(MatterForm newForm)
     {
+        if (CurrentForm == MatterForm.Liquid && newForm != MatterForm.Liquid)
+            liquidParticles?.Deactivate();
+
         CurrentForm = newForm;
+
         switch (newForm)
         {
             case MatterForm.Solid:
                 RestoreDefaultCollider();
-                if (spriteRenderer != null) spriteRenderer.color = playerData.solidColor;
+                if (spriteRenderer != null) { spriteRenderer.enabled = true; spriteRenderer.color = playerData.solidColor; }
                 if (StateMachine.CurrentState == FlyingState)
                     StateMachine.ChangeState(IdleState);
                 break;
 
             case MatterForm.Liquid:
                 ApplyLiquidCollider();
-                if (spriteRenderer != null) spriteRenderer.color = playerData.liquidColor;
+                if (spriteRenderer != null) spriteRenderer.enabled = false;
                 if (StateMachine.CurrentState == FlyingState)
                     StateMachine.ChangeState(IdleState);
+                liquidParticles?.Activate();
                 break;
 
             case MatterForm.Gas:
                 RestoreDefaultCollider();
-                if (spriteRenderer != null) spriteRenderer.color = playerData.gasColor;
+                if (spriteRenderer != null) { spriteRenderer.enabled = true; spriteRenderer.color = playerData.gasColor; }
                 StateMachine.ChangeState(FlyingState);
                 break;
         }
